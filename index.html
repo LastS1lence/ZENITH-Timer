@@ -23,8 +23,6 @@
             align-items: center;
             font-family: 'Inter', system-ui, sans-serif;
         }
-
-        /* Grille de fond */
         body::before {
             content: "";
             position: fixed;
@@ -77,8 +75,6 @@
             margin-bottom: 2rem;
             font-size: 0.9rem;
         }
-
-        /* Sélecteur de mode */
         .mode-selector {
             display: flex;
             flex-wrap: wrap;
@@ -107,7 +103,6 @@
             box-shadow: 0 0 10px #00ffff;
         }
 
-        /* Affichage du timer */
         .timer-display {
             text-align: center;
             margin-bottom: 2rem;
@@ -130,7 +125,6 @@
             #timer { font-size: 2.5rem; min-width: 250px; }
         }
 
-        /* Contrôles */
         .controls {
             display: flex;
             justify-content: center;
@@ -161,8 +155,6 @@
             background: rgba(255, 165, 0, 0.8);
             color: white;
         }
-
-        /* Paramètres spécifiques selon mode */
         .settings-panel {
             background: rgba(0, 0, 0, 0.4);
             border-radius: 1.5rem;
@@ -205,7 +197,6 @@
             box-shadow: 0 0 10px white;
         }
 
-        /* Affichage des tours / intervalles */
         .info-panel {
             background: rgba(0,0,0,0.3);
             border-radius: 1rem;
@@ -239,7 +230,6 @@
 <body>
 <div class="glass-container">
     <h1>⚡ ZENITH ⚡</h1>
-    <div class="sub">✦ Timer Cyberpunk multi-modes ✦</div>
 
     <div class="mode-selector">
         <div class="mode-btn" data-mode="countdown">⏳ COUNTDOWN</div>
@@ -258,10 +248,8 @@
         <button id="lapBtn" class="ctrl-btn lap-btn" style="display: none;">📋 TOUR</button>
     </div>
 
-    <!-- Panneau des paramètres dynamique -->
     <div id="settingsPanel" class="settings-panel"></div>
 
-    <!-- Panneau d'info (tours / stats) -->
     <div id="infoPanel" class="info-panel"></div>
 
     <div class="theme-colors">
@@ -274,23 +262,20 @@
 </div>
 
 <script>
-    // État global
-    let currentMode = "countdown"; // countdown, pomodoro, stopwatch, interval
+    let currentMode = "countdown";
     let timerInterval = null;
     let isRunning = false;
-    let timeLeft = 0;       // en secondes pour countdown/pomodoro/interval
-    let stopwatchTime = 0;  // en secondes écoulées
+    let timeLeft = 0; 
+    let stopwatchTime = 0;
     let laps = [];
     let sessionsCompleted = parseInt(localStorage.getItem('zenith_sessions') || '0');
     let currentTheme = localStorage.getItem('zenith_theme') || 'cyan';
     
-    // Paramètres interval
     let workDuration = 25 * 60;
     let restDuration = 5 * 60;
     let currentSet = 0;
     let isWorkPhase = true;
 
-    // Éléments DOM
     const timerEl = document.getElementById('timer');
     const startPauseBtn = document.getElementById('startPauseBtn');
     const resetBtn = document.getElementById('resetBtn');
@@ -299,7 +284,6 @@
     const infoPanel = document.getElementById('infoPanel');
     const modeBtns = document.querySelectorAll('.mode-btn');
 
-    // Fonction pour mettre à jour l'affichage du timer (format HH:MM:SS)
     function formatTime(seconds) {
         const hrs = Math.floor(seconds / 3600);
         const mins = Math.floor((seconds % 3600) / 60);
@@ -314,8 +298,6 @@
             timerEl.textContent = formatTime(timeLeft);
         }
     }
-
-    // Jouer un son (simple beep via Web Audio)
     function playBeep() {
         try {
             const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -342,16 +324,14 @@
         playBeep();
     }
 
-    // Timer tick
     function tick() {
         if (currentMode === 'stopwatch') {
             stopwatchTime++;
             updateDisplay();
             return;
         }
-        // Pour countdown, pomodoro, interval
         if (timeLeft <= 0) {
-            // Timer terminé
+
             clearInterval(timerInterval);
             isRunning = false;
             startPauseBtn.textContent = "▶ START";
@@ -360,9 +340,7 @@
                 sessionsCompleted++;
                 localStorage.setItem('zenith_sessions', sessionsCompleted);
                 renderInfoPanel();
-                // Auto-basculer ? non, on laisse reset
             } else if (currentMode === 'interval') {
-                // Passer à la phase suivante
                 if (isWorkPhase) {
                     timeLeft = restDuration;
                     isWorkPhase = false;
@@ -374,7 +352,6 @@
                     notify("Reprise du travail !");
                 }
                 updateDisplay();
-                // Redémarrer automatiquement ?
                 if (isRunning) {
                     clearInterval(timerInterval);
                     startTimer();
@@ -410,7 +387,6 @@
             laps = [];
             renderInfoPanel();
         } else if (currentMode === 'countdown') {
-            // récupérer la valeur depuis l'input settings
             const customInput = document.getElementById('customCountdown');
             if (customInput) {
                 let mins = parseInt(customInput.value) || 1;
@@ -428,8 +404,6 @@
         updateDisplay();
         renderInfoPanel();
     }
-
-    // Construction du panneau de paramètres selon le mode
     function buildSettingsPanel() {
         if (currentMode === 'countdown') {
             settingsPanel.innerHTML = `
@@ -463,10 +437,8 @@
                 const work = parseInt(document.getElementById('pomoWork').value) || 25;
                 const short = parseInt(document.getElementById('pomoShort').value) || 5;
                 const long = parseInt(document.getElementById('pomoLong').value) || 15;
-                // On ne gère pas la pause longue ici pour simplifier, on utilise short pour l'instant
                 timeLeft = work * 60;
                 if (!isRunning) updateDisplay();
-                // stocker pour future utilisation
                 localStorage.setItem('pomoWork', work);
                 localStorage.setItem('pomoShort', short);
             });
@@ -521,12 +493,9 @@
             infoPanel.innerHTML = `<div class="info-title">⏳ Compte à rebours prêt</div>`;
         }
     }
-
-    // Changement de mode
     function setMode(mode) {
         currentMode = mode;
         pauseTimer();
-        // Réinitialiser les valeurs par défaut
         if (mode === 'countdown') {
             timeLeft = 60;
             stopwatchTime = 0;
@@ -546,14 +515,11 @@
         updateDisplay();
         buildSettingsPanel();
         renderInfoPanel();
-        // Mettre à jour les boutons actifs
         modeBtns.forEach(btn => {
             if (btn.dataset.mode === mode) btn.classList.add('active');
             else btn.classList.remove('active');
         });
     }
-
-    // Application du thème
     function applyTheme(color) {
         currentTheme = color;
         localStorage.setItem('zenith_theme', color);
@@ -568,8 +534,6 @@
         timerEl.style.textShadow = `0 0 20px ${glowColor}`;
         timerEl.style.color = glowColor;
     }
-
-    // Event listeners globaux
     startPauseBtn.addEventListener('click', () => {
         if (isRunning) pauseTimer();
         else startTimer();
@@ -588,7 +552,6 @@
         });
     });
 
-    // Thèmes
     document.querySelectorAll('.theme-dot').forEach(dot => {
         dot.addEventListener('click', () => {
             applyTheme(dot.dataset.theme);
@@ -596,8 +559,6 @@
             dot.classList.add('active');
         });
     });
-
-    // Initialisation
     function init() {
         setMode('countdown');
         applyTheme(currentTheme);
