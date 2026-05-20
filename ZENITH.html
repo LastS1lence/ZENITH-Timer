@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ZENITH • Timer Cyberpunk</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 40%, #0a0a1a, #030308);
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        /* Grille de fond */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glass-container {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(8, 8, 20, 0.75);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-align: center;
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: neonPulse 3s ease infinite;
+            margin-bottom: 0.5rem;
+            font-family: 'Orbitron', monospace;
+        }
+
+        @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px #00ffff); }
+            50% { filter: drop-shadow(0 0 20px #ff00ff); }
+        }
+
+        .sub {
+            text-align: center;
+            color: #00ffff;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* Sélecteur de mode */
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .mode-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            color: #00ffff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #00ccff, #ff00cc);
+            color: #0a0a1a;
+            box-shadow: 0 0 15px #00ffff;
+            border-color: transparent;
+        }
+        .mode-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        /* Affichage du timer */
+        .timer-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        #timer {
+            font-family: 'Orbitron', monospace;
+            font-size: 5rem;
+            font-weight: 800;
+            letter-spacing: 5px;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            background: rgba(0,0,0,0.5);
+            padding: 1rem;
+            border-radius: 2rem;
+            display: inline-block;
+            width: auto;
+            min-width: 350px;
+        }
+        @media (max-width: 550px) {
+            #timer { font-size: 2.5rem; min-width: 250px; }
+        }
+
+        /* Contrôles */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .ctrl-btn {
+            background: linear-gradient(135deg, #00ccff, #ff00cc);
+            border: none;
+            border-radius: 3rem;
+            padding: 0.7rem 1.5rem;
+            font-weight: 700;
+            color: #0a0a1a;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        .ctrl-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00ffff;
+        }
+        .reset-btn {
+            background: rgba(255, 0, 100, 0.9);
+            color: white;
+        }
+        .lap-btn {
+            background: rgba(255, 165, 0, 0.8);
+            color: white;
+        }
+
+        /* Paramètres spécifiques selon mode */
+        .settings-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+        .row label {
+            color: #00ffff;
+        }
+        input, select {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 0.5rem;
+            border-radius: 1rem;
+        }
+        .theme-colors {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        .theme-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .theme-dot.active {
+            border-color: white;
+            box-shadow: 0 0 10px white;
+        }
+
+        /* Affichage des tours / intervalles */
+        .info-panel {
+            background: rgba(0,0,0,0.3);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .info-title {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .lap-list, .stats-list {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        .stat-number {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: rgba(0,255,255,0.4);
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="glass-container">
+    <h1>⚡ ZENITH ⚡</h1>
+    <div class="sub">✦ Timer Cyberpunk multi-modes ✦</div>
+
+    <div class="mode-selector">
+        <div class="mode-btn" data-mode="countdown">⏳ COUNTDOWN</div>
+        <div class="mode-btn" data-mode="pomodoro">🍅 POMODORO</div>
+        <div class="mode-btn" data-mode="stopwatch">⏱️ STOPWATCH</div>
+        <div class="mode-btn" data-mode="interval">🔄 INTERVAL</div>
+    </div>
+
+    <div class="timer-display">
+        <div id="timer">00:00:00</div>
+    </div>
+
+    <div class="controls">
+        <button id="startPauseBtn" class="ctrl-btn">▶ START</button>
+        <button id="resetBtn" class="ctrl-btn reset-btn">⟳ RESET</button>
+        <button id="lapBtn" class="ctrl-btn lap-btn" style="display: none;">📋 TOUR</button>
+    </div>
+
+    <!-- Panneau des paramètres dynamique -->
+    <div id="settingsPanel" class="settings-panel"></div>
+
+    <!-- Panneau d'info (tours / stats) -->
+    <div id="infoPanel" class="info-panel"></div>
+
+    <div class="theme-colors">
+        <div class="theme-dot" data-theme="cyan" style="background:#00ffff;"></div>
+        <div class="theme-dot" data-theme="magenta" style="background:#ff00ff;"></div>
+        <div class="theme-dot" data-theme="green" style="background:#00ff88;"></div>
+        <div class="theme-dot" data-theme="orange" style="background:#ff6600;"></div>
+    </div>
+    <footer>⚡ ZENITH • timer cyberpunk • sons & notifications ⚡</footer>
+</div>
+
+<script>
+    // État global
+    let currentMode = "countdown"; // countdown, pomodoro, stopwatch, interval
+    let timerInterval = null;
+    let isRunning = false;
+    let timeLeft = 0;       // en secondes pour countdown/pomodoro/interval
+    let stopwatchTime = 0;  // en secondes écoulées
+    let laps = [];
+    let sessionsCompleted = parseInt(localStorage.getItem('zenith_sessions') || '0');
+    let currentTheme = localStorage.getItem('zenith_theme') || 'cyan';
+    
+    // Paramètres interval
+    let workDuration = 25 * 60;
+    let restDuration = 5 * 60;
+    let currentSet = 0;
+    let isWorkPhase = true;
+
+    // Éléments DOM
+    const timerEl = document.getElementById('timer');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const infoPanel = document.getElementById('infoPanel');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+
+    // Fonction pour mettre à jour l'affichage du timer (format HH:MM:SS)
+    function formatTime(seconds) {
+        const hrs = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${hrs.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+
+    function updateDisplay() {
+        if (currentMode === 'stopwatch') {
+            timerEl.textContent = formatTime(stopwatchTime);
+        } else {
+            timerEl.textContent = formatTime(timeLeft);
+        }
+    }
+
+    // Jouer un son (simple beep via Web Audio)
+    function playBeep() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            oscillator.connect(gain);
+            gain.connect(audioCtx.destination);
+            oscillator.frequency.value = 880;
+            gain.gain.value = 0.3;
+            oscillator.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 1);
+            oscillator.stop(audioCtx.currentTime + 0.5);
+        } catch(e) { console.log("son non supporté"); }
+    }
+
+    function notify(message) {
+        if (Notification.permission === "granted") {
+            new Notification("ZENITH Timer", { body: message });
+        } else if (Notification.permission !== "denied") {
+            Notification.requestPermission().then(perm => {
+                if (perm === "granted") new Notification("ZENITH Timer", { body: message });
+            });
+        }
+        playBeep();
+    }
+
+    // Timer tick
+    function tick() {
+        if (currentMode === 'stopwatch') {
+            stopwatchTime++;
+            updateDisplay();
+            return;
+        }
+        // Pour countdown, pomodoro, interval
+        if (timeLeft <= 0) {
+            // Timer terminé
+            clearInterval(timerInterval);
+            isRunning = false;
+            startPauseBtn.textContent = "▶ START";
+            notify("Temps écoulé !");
+            if (currentMode === 'pomodoro') {
+                sessionsCompleted++;
+                localStorage.setItem('zenith_sessions', sessionsCompleted);
+                renderInfoPanel();
+                // Auto-basculer ? non, on laisse reset
+            } else if (currentMode === 'interval') {
+                // Passer à la phase suivante
+                if (isWorkPhase) {
+                    timeLeft = restDuration;
+                    isWorkPhase = false;
+                    notify("Pause !");
+                } else {
+                    timeLeft = workDuration;
+                    isWorkPhase = true;
+                    currentSet++;
+                    notify("Reprise du travail !");
+                }
+                updateDisplay();
+                // Redémarrer automatiquement ?
+                if (isRunning) {
+                    clearInterval(timerInterval);
+                    startTimer();
+                }
+                renderInfoPanel();
+            }
+            return;
+        }
+        timeLeft--;
+        updateDisplay();
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => tick(), 1000);
+        isRunning = true;
+        startPauseBtn.textContent = "⏸ PAUSE";
+    }
+
+    function pauseTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        isRunning = false;
+        startPauseBtn.textContent = "▶ START";
+    }
+
+    function resetTimer() {
+        pauseTimer();
+        if (currentMode === 'stopwatch') {
+            stopwatchTime = 0;
+            laps = [];
+            renderInfoPanel();
+        } else if (currentMode === 'countdown') {
+            // récupérer la valeur depuis l'input settings
+            const customInput = document.getElementById('customCountdown');
+            if (customInput) {
+                let mins = parseInt(customInput.value) || 1;
+                timeLeft = mins * 60;
+            } else {
+                timeLeft = 60;
+            }
+        } else if (currentMode === 'pomodoro') {
+            timeLeft = 25 * 60;
+        } else if (currentMode === 'interval') {
+            timeLeft = workDuration;
+            isWorkPhase = true;
+            currentSet = 0;
+        }
+        updateDisplay();
+        renderInfoPanel();
+    }
+
+    // Construction du panneau de paramètres selon le mode
+    function buildSettingsPanel() {
+        if (currentMode === 'countdown') {
+            settingsPanel.innerHTML = `
+                <div class="row">
+                    <label>⏱️ Durée (minutes) :</label>
+                    <input type="number" id="customCountdown" min="0.1" step="0.5" value="1">
+                    <button id="applyCountdown" class="ctrl-btn" style="padding:0.3rem 1rem;">APPLIQUER</button>
+                </div>
+            `;
+            document.getElementById('applyCountdown')?.addEventListener('click', () => {
+                const mins = parseFloat(document.getElementById('customCountdown').value);
+                if (!isNaN(mins)) {
+                    timeLeft = Math.floor(mins * 60);
+                    if (!isRunning) updateDisplay();
+                }
+            });
+        } 
+        else if (currentMode === 'pomodoro') {
+            settingsPanel.innerHTML = `
+                <div class="row">
+                    <label>🍅 Travail (min) :</label>
+                    <input type="number" id="pomoWork" value="25" step="5">
+                    <label>☕ Pause (min) :</label>
+                    <input type="number" id="pomoShort" value="5" step="1">
+                    <label>⏸️ Pause longue (min) :</label>
+                    <input type="number" id="pomoLong" value="15" step="5">
+                    <button id="applyPomo" class="ctrl-btn" style="padding:0.3rem 1rem;">APPLIQUER</button>
+                </div>
+            `;
+            document.getElementById('applyPomo')?.addEventListener('click', () => {
+                const work = parseInt(document.getElementById('pomoWork').value) || 25;
+                const short = parseInt(document.getElementById('pomoShort').value) || 5;
+                const long = parseInt(document.getElementById('pomoLong').value) || 15;
+                // On ne gère pas la pause longue ici pour simplifier, on utilise short pour l'instant
+                timeLeft = work * 60;
+                if (!isRunning) updateDisplay();
+                // stocker pour future utilisation
+                localStorage.setItem('pomoWork', work);
+                localStorage.setItem('pomoShort', short);
+            });
+        }
+        else if (currentMode === 'stopwatch') {
+            settingsPanel.innerHTML = `<div class="row">🔘 Chronomètre - cliquez sur Tour pour enregistrer les tours</div>`;
+            lapBtn.style.display = "inline-block";
+        }
+        else if (currentMode === 'interval') {
+            settingsPanel.innerHTML = `
+                <div class="row">
+                    <label>💪 Travail (s) :</label>
+                    <input type="number" id="intervalWork" value="25" step="5">
+                    <label>🧘 Repos (s) :</label>
+                    <input type="number" id="intervalRest" value="10" step="5">
+                    <button id="applyInterval" class="ctrl-btn">APPLIQUER</button>
+                </div>
+            `;
+            document.getElementById('applyInterval')?.addEventListener('click', () => {
+                workDuration = parseInt(document.getElementById('intervalWork').value) || 25;
+                restDuration = parseInt(document.getElementById('intervalRest').value) || 10;
+                timeLeft = workDuration;
+                isWorkPhase = true;
+                currentSet = 0;
+                if (!isRunning) updateDisplay();
+                renderInfoPanel();
+            });
+        }
+        if (currentMode !== 'stopwatch') lapBtn.style.display = "none";
+    }
+
+    function renderInfoPanel() {
+        if (currentMode === 'stopwatch') {
+            let lapsHtml = laps.map((lap, idx) => `<div>Tour ${idx+1} : ${formatTime(lap)}</div>`).join('');
+            infoPanel.innerHTML = `
+                <div class="info-title">📋 TOURS</div>
+                <div class="lap-list">${lapsHtml || 'Aucun tour'}</div>
+            `;
+        } else if (currentMode === 'interval') {
+            infoPanel.innerHTML = `
+                <div class="info-title">🔄 SÉRIES</div>
+                <div>Série n°${currentSet+1} • ${isWorkPhase ? 'TRAVAIL' : 'REPOS'}</div>
+                <div>Travail: ${workDuration}s | Repos: ${restDuration}s</div>
+            `;
+        } else if (currentMode === 'pomodoro') {
+            infoPanel.innerHTML = `
+                <div class="info-title">🍅 STATISTIQUES</div>
+                <div>Sessions complétées : <span class="stat-number">${sessionsCompleted}</span></div>
+                <div>Objectif du jour : 8 sessions</div>
+            `;
+        } else {
+            infoPanel.innerHTML = `<div class="info-title">⏳ Compte à rebours prêt</div>`;
+        }
+    }
+
+    // Changement de mode
+    function setMode(mode) {
+        currentMode = mode;
+        pauseTimer();
+        // Réinitialiser les valeurs par défaut
+        if (mode === 'countdown') {
+            timeLeft = 60;
+            stopwatchTime = 0;
+        } else if (mode === 'pomodoro') {
+            timeLeft = 25 * 60;
+            stopwatchTime = 0;
+        } else if (mode === 'stopwatch') {
+            stopwatchTime = 0;
+            laps = [];
+        } else if (mode === 'interval') {
+            workDuration = 25;
+            restDuration = 10;
+            timeLeft = workDuration;
+            isWorkPhase = true;
+            currentSet = 0;
+        }
+        updateDisplay();
+        buildSettingsPanel();
+        renderInfoPanel();
+        // Mettre à jour les boutons actifs
+        modeBtns.forEach(btn => {
+            if (btn.dataset.mode === mode) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    // Application du thème
+    function applyTheme(color) {
+        currentTheme = color;
+        localStorage.setItem('zenith_theme', color);
+        let glowColor = '#00ffff';
+        if (color === 'cyan') glowColor = '#00ffff';
+        if (color === 'magenta') glowColor = '#ff00ff';
+        if (color === 'green') glowColor = '#00ff88';
+        if (color === 'orange') glowColor = '#ff6600';
+        document.documentElement.style.setProperty('--neon-color', glowColor);
+        document.querySelector('.glass-container').style.boxShadow = `0 0 20px ${glowColor}`;
+        document.querySelector('.glass-container').style.borderColor = glowColor;
+        timerEl.style.textShadow = `0 0 20px ${glowColor}`;
+        timerEl.style.color = glowColor;
+    }
+
+    // Event listeners globaux
+    startPauseBtn.addEventListener('click', () => {
+        if (isRunning) pauseTimer();
+        else startTimer();
+    });
+    resetBtn.addEventListener('click', resetTimer);
+    lapBtn.addEventListener('click', () => {
+        if (currentMode === 'stopwatch' && isRunning) {
+            laps.push(stopwatchTime);
+            renderInfoPanel();
+        }
+    });
+
+    modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            setMode(btn.dataset.mode);
+        });
+    });
+
+    // Thèmes
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+            applyTheme(dot.dataset.theme);
+            document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+            dot.classList.add('active');
+        });
+    });
+
+    // Initialisation
+    function init() {
+        setMode('countdown');
+        applyTheme(currentTheme);
+        document.querySelector(`.theme-dot[data-theme="${currentTheme}"]`).classList.add('active');
+        if (Notification.permission !== 'granted') Notification.requestPermission();
+    }
+    init();
+</script>
+</body>
+</html>
